@@ -16,6 +16,18 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+// GitHub сайтынан келген нәтижені қабылдайды
+function doPost(e) {
+  var data = {};
+  try {
+    data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    data = {};
+  }
+  if (data && data.name) saveResult(data);
+  return ContentService.createTextOutput('ok');
+}
+
 // Ойын аяқталғанда нәтижені кестеге жазады
 function saveResult(r) {
   r = r || {};
