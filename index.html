@@ -7600,7 +7600,7 @@ function initTopics() {
   topicCatalog.concat([mixedTopic(), customTopic()]).forEach(function (topic) {
     var opt = document.createElement('option');
     opt.value = topic.id;
-    opt.textContent = (topic.number ? topic.number + ' \u00b7 ' : '') + topic.title + ' (' + topic.questions.length + ' \u0441\u04b1\u0440\u0430\u049b)';
+    opt.textContent = (topic.number ? topic.number + ' \u00b7 ' : '') + topic.title;
     select.append(opt);
     var f = opt.cloneNode(true);
     filter.append(f);
@@ -7622,10 +7622,25 @@ function updateTopic() {
   $('topicSummary').textContent = selectedTopic.title + ' \u00b7 ' + bank.length + ' \u0441\u04b1\u0440\u0430\u049b' + (selectedTopic.id === 'mixed' || selectedTopic.id === 'custom' ? ' \u00b7 \u0442\u0430\u049b\u044b\u0440\u044b\u043f\u0442\u0430\u0440 \u0448\u0430\u043c\u0430\u043b\u0430\u0441 \u04af\u043b\u0435\u0441\u043f\u0435\u043d \u049b\u0430\u043c\u0442\u044b\u043b\u0430\u0434\u044b' : '');
   $('edit').disabled = selectedTopic.id === 'mixed' || selectedTopic.id === 'custom';
   $('edit').textContent = selectedTopic.id === 'mixed' || selectedTopic.id === 'custom' ? '\u04e8\u04a3\u0434\u0435\u0443 \u04af\u0448\u0456\u043d \u0436\u0435\u043a\u0435 \u0442\u0430\u049b\u044b\u0440\u044b\u043f\u0442\u044b \u0442\u0430\u04a3\u0434\u0430\u04a3\u044b\u0437' : '\u0421\u04b1\u0440\u0430\u049b\u0442\u0430\u0440\u0434\u044b \u049b\u0430\u0440\u0430\u0443 / \u04e9\u0437\u0433\u0435\u0440\u0442\u0443';
-  Array.prototype.forEach.call($('rounds').options, function (o) {
+  var rs = $('rounds'), prev = rs.value;
+  Array.prototype.slice.call(rs.options).forEach(function (o) {
+    if (Number(o.value) > 30 || o.dataset.extra) o.remove();
+  });
+  Array.prototype.forEach.call(rs.options, function (o) {
     o.disabled = Number(o.value) > bank.length;
   });
-  if (Number($('rounds').value) > bank.length) $('rounds').value = '10';
+  if (bank.length > 30) {
+    var steps = [40, 50, 60, 80, 100].filter(function (n) { return n < bank.length; });
+    steps.concat([bank.length]).forEach(function (n, i, arr) {
+      var o = document.createElement('option');
+      o.value = String(n);
+      o.dataset.extra = '1';
+      o.textContent = n + ' сұрақ' + (i === arr.length - 1 ? ' · барлығы' : '');
+      rs.append(o);
+    });
+  }
+  var ok = Array.prototype.some.call(rs.options, function (o) { return o.value === prev && !o.disabled; });
+  rs.value = ok ? prev : '10';
 }
 function mixedTopic() {
   var questions = [];
